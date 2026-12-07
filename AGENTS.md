@@ -15,8 +15,9 @@ goes here: edit, commit, push. Don't keep copies of these files anywhere else on
 | `README.md` | Step-by-step for a person, including Docker-on-Podman and the security section. |
 | `enable-protections.sh` | Turns on automatic macOS/App Store updates and the firewall. Run with `sudo`. |
 | `security-scan.sh` | Weekly scan: `brew vulns` (known CVEs in CLI tools), `brew outdated --greedy`, `softwareupdate -l`. Notifies only on findings; report at `~/Library/Logs/security-scan-latest.txt`. |
-| `launchd/com.gabriel.security-scan.plist` | Runs the scan Mondays at 10:00. Its only copy outside the repo is in `~/Library/LaunchAgents/` (launchd needs it there); re-copy and reload after changing it. |
+| `launchd/com.gabriel.security-scan.plist` | Schedules the weekly scan (the day and time are in the file). Its only copy outside the repo is in `~/Library/LaunchAgents/` (launchd needs it there); re-copy and reload after changing it. |
 | `verify.sh` | Read-only status check of everything above. Run it first when asked "is everything set up?" |
+| `agent-deck/config.toml` | Agent Deck settings; `setup.sh` symlinks `~/.config/agent-deck/config.toml` here. |
 | `docs/` | Guides for specific hardware and setups. |
 | `pc-view/` | Source of the **PC View** artifact (scan results, terminal, Claude memory files), installable as an app from the Claude desktop app. See its README. |
 
@@ -25,8 +26,10 @@ Key choices already made:
   through the docker context `podman`.
 - Security scans are weekly, not daily.
 - Agent Deck (`agent-deck`, with tmux) manages AI agent sessions. Its config is
-  `~/.config/agent-deck/config.toml`; `setup.sh` only adds `[tmux] mouse = false` (so Cmd+C
-  copies) and leaves the rest of that file alone.
+  `agent-deck/config.toml` in this repo; `setup.sh` symlinks `~/.config/agent-deck/config.toml`
+  to it, so edit the repo file. Keep secrets out of it: the repo is public.
+- In README.md and AGENTS.md, point to the file that holds a setting (Brewfile,
+  `agent-deck/config.toml`, the plist) instead of repeating its values.
 
 ## If the user has a Logitech mouse
 

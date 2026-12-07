@@ -74,15 +74,20 @@ if [[ -d "$PLUGIN_DIR" ]] && command -v jq >/dev/null 2>&1; then
   fi
 fi
 
-# --- 3c. Agent Deck: let Cmd+C copy inside sessions ----------------------------
-# Agent Deck turns tmux mouse mode on by default, which takes over click-and-drag, so
-# Cmd+C can't copy. `mouse = false` gives the mouse back to the terminal. Trade-off: to
-# scroll a session's history, press Ctrl+B then [ (arrows/PageUp, q to leave).
+# --- 3c. Agent Deck config ------------------------------------------------------
+# Link ~/.config/agent-deck/config.toml to agent-deck/config.toml in this repo, so the repo
+# stays the only copy. An existing real file is kept as config.toml.backup-<date-time>.
+AGENT_DECK_SRC="$SCRIPT_DIR/agent-deck/config.toml"
 AGENT_DECK_CFG="$HOME/.config/agent-deck/config.toml"
-if command -v agent-deck >/dev/null 2>&1 && ! grep -qs '^\[tmux\]' "$AGENT_DECK_CFG"; then
-  say "Agent Deck: turning off tmux mouse mode so Cmd+C copies"
+if [[ -f "$AGENT_DECK_SRC" && "$(readlink "$AGENT_DECK_CFG" 2>/dev/null)" != "$AGENT_DECK_SRC" ]]; then
+  say "Agent Deck: linking its config to $AGENT_DECK_SRC"
   mkdir -p "$(dirname "$AGENT_DECK_CFG")"
-  printf '\n[tmux]\n  mouse = false\n' >> "$AGENT_DECK_CFG"
+  if [[ -e "$AGENT_DECK_CFG" || -L "$AGENT_DECK_CFG" ]]; then
+    backup="$AGENT_DECK_CFG.backup-$(date +%Y%m%d-%H%M%S)"
+    mv "$AGENT_DECK_CFG" "$backup"
+    echo "Your old Agent Deck config is saved as $backup"
+  fi
+  ln -s "$AGENT_DECK_SRC" "$AGENT_DECK_CFG"
 fi
 
 # --- 4. Optional macOS preferences -------------------------------------------
