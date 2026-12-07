@@ -6,7 +6,8 @@
 # and runs this).
 # -----------------------------------------------------------------------------
 # What it does (safe to re-run):
-#   1. Links deck-diff and deck-config into /opt/homebrew/bin so they're on PATH.
+#   1. Links deck-diff, deck-config and deck-board-import into /opt/homebrew/bin, and
+#      ~/.config/agent-deck/config.toml to agent-deck/config.toml.
 #   2. Creates an Agent Deck group for every [[areas]] entry (subgroups for "a/b").
 #   3. Sets up the conductor named in [conductor] with conductor/POLICY.md as its rules,
 #      without the heartbeat timer or the standing-orders timer.
@@ -31,12 +32,21 @@ fi
 
 # --- 1. Helpers on PATH -------------------------------------------------------
 BIN="$(brew --prefix)/bin"
-for tool in deck-diff deck-config; do
+for tool in deck-diff deck-config deck-board-import; do
   if [[ "$(readlink "$BIN/$tool" 2>/dev/null)" != "$HERE/bin/$tool" ]]; then
     say "Linking $tool into $BIN"
     ln -sf "$HERE/bin/$tool" "$BIN/$tool"
   fi
 done
+
+# --- 1b. Agent Deck's own config (linked to agent-deck/config.toml, as setup.sh does) -----
+CFG="$HOME/.config/agent-deck/config.toml"
+if [[ "$(readlink "$CFG" 2>/dev/null)" != "$HERE/config.toml" ]]; then
+  say "Linking $CFG to $HERE/config.toml"
+  mkdir -p "$(dirname "$CFG")"
+  [[ -e "$CFG" || -L "$CFG" ]] && mv "$CFG" "$CFG.backup-$(date +%Y%m%d-%H%M%S)"
+  ln -s "$HERE/config.toml" "$CFG"
+fi
 
 # --- 2. One group per area ----------------------------------------------------
 existing="$(agent-deck group list --json 2>/dev/null | jq -r '.. | objects | .path? // empty' || true)"

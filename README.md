@@ -91,7 +91,8 @@ Run `agent-deck` to open it; `Enter` opens a session, `Ctrl+Q` goes back to the 
   own branch), and tells you which sessions need you.
   - **Set it up by chat:** ask Claude to "set up agent deck". The
     [`agent-deck-setup`](claude/skills/agent-deck-setup/SKILL.md) skill (linked into
-    `~/.claude/skills` by `setup.sh`) asks for your board, areas/teams, repos and diff editor,
+    `~/.claude/skills` by `setup.sh`) imports your board from its link
+    ([`deck-board-import`](agent-deck/bin/deck-board-import)), asks for areas/teams and diff editor,
     writes your private `~/.config/agent-deck/workspace.toml`, and runs
     [`agent-deck/setup-conductor.sh`](agent-deck/setup-conductor.sh).
   - [`agent-deck/workspace.example.toml`](agent-deck/workspace.example.toml): the template

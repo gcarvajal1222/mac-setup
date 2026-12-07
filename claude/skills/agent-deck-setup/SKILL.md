@@ -27,19 +27,23 @@ Run and report only what's missing:
   (`deck-config` or `~/repos/mac-setup/agent-deck/bin/deck-config`) and ask what to change.
   Then only walk through the parts they want to change.
 
-## 2. Board
+## 2. Board (import it from its link)
 
 - Ask for the GitHub Projects board URL. Offer the ones they have:
   `gh project list --owner <login> --format json` (and for each org they name).
-- Check it: `gh project view <n> --owner <owner> --format json` and
-  `gh project field-list <n> --owner <owner> --format json`. Fill `status_field` with the
-  single-select status field, `columns` with its options in order, and ask which column new
-  issues go in (`new_issue_column`).
-- Ask, optionally, how the board is organised: epics (as parent issues or a field), labels every
-  planned issue should get, anything else (`[board.structure]`). "Later" is a fine answer.
+- Import it: `deck-board-import <url>` (or `~/repos/mac-setup/agent-deck/bin/deck-board-import`).
+  It reads the status field and columns, other fields, views, labels and epics in use, and the
+  repos its items come from (with local clones under `~/repos`), and prints a draft workspace.
+  If it can't read the board, give the user `gh auth refresh -s read:project,read:org`.
+- Summarize what you found in plain words (columns, epics, labels, views, repos) and confirm the
+  three columns: new issues, in progress, done. Ask, optionally, for labels every planned issue
+  should get and anything else worth noting. "Later" is a fine answer.
+- Once set up, the conductor keeps the board and sessions in sync (POLICY.md section 3) and
+  tells the user when the board's structure changes, so they can re-run the import.
 
 ## 3. Areas (teams or kinds of work)
 
+The import puts every repo from the board in one area called `main`. Ask how to split them.
 For each area:
 - Name, and the Agent Deck group. Use `parent/child` for subgroups (e.g. a team and its projects).
 - One line on what the work is about.
@@ -54,7 +58,7 @@ For each area:
 
 ## 5. Write, set up, test
 
-1. Show the whole TOML you're about to write and wait for their OK. If a file exists, back it up
+1. Start from the import draft. Show the whole TOML you're about to write and wait for their OK. If a file exists, back it up
    to `workspace.toml.backup-<date>` first.
 2. Write `~/.config/agent-deck/workspace.toml` and check it: `deck-config . >/dev/null`.
 3. Run `bash ~/repos/mac-setup/agent-deck/setup-conductor.sh` where the user can see it (a
