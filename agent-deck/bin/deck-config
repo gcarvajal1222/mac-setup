@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# deck-config: print the workspace (~/.config/agent-deck/workspace.toml, or $DECK_WORKSPACE)
+# as JSON, for scripts and the conductor. The template is agent-deck/workspace.example.toml.
+#   deck-config                 whole file
+#   deck-config '.review.diff_editor'   pass a jq filter (prints raw strings)
+set -euo pipefail
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+toml="${DECK_WORKSPACE:-$HOME/.config/agent-deck/workspace.toml}"
+[[ -f "$toml" ]] || { echo "No workspace at $toml. Ask Claude to run the agent-deck-setup skill, or copy $here/../workspace.example.toml there." >&2; exit 1; }
+py=/opt/homebrew/bin/python3.13
+[[ -x $py ]] || py=$(command -v python3.13 || command -v python3)
+json=$("$py" -c 'import sys,json,tomllib; print(json.dumps(tomllib.load(open(sys.argv[1],"rb"))))' "$toml")
+if [[ $# -gt 0 ]]; then jq -r "$1" <<<"$json"; else jq . <<<"$json"; fi
