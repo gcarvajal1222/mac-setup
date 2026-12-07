@@ -50,7 +50,8 @@ Two files do the work:
 
 ## Security
 
-- **Weekly scan** (`security-scan.sh`): every Monday at 10 AM it checks Homebrew tools for
+- **Weekly scan** (`security-scan.sh`, scheduled by
+  [`launchd/com.gabriel.security-scan.plist`](launchd/com.gabriel.security-scan.plist)): it checks Homebrew tools for
   known vulnerabilities (`brew vulns`, OSV.dev), lists outdated apps and tools
   (`brew outdated --greedy`) and pending macOS updates (`softwareupdate -l`). It shows a
   notification only when something turns up. Full report: `~/Library/Logs/security-scan-latest.txt`.
@@ -79,14 +80,12 @@ The Brewfile installs [Agent Deck](https://github.com/asheshgoplani/agent-deck) 
 Run `agent-deck` to open it; `Enter` opens a session, `Ctrl+Q` goes back to the list,
 `n` makes a new one (pick "shell" for a plain terminal).
 
-`setup.sh` adds this to `~/.config/agent-deck/config.toml` so Cmd+C copies inside sessions:
-```toml
-[tmux]
-  mouse = false
-```
-The scroll wheel then scrolls Terminal's own history. To scroll a session's history, press
-`Ctrl+B` then `[`, use the arrows or PageUp, and press `q` to leave.
-To undo, delete those two lines and run `tmux set -g mouse on`.
+- **Settings:** [`agent-deck/config.toml`](agent-deck/config.toml). `setup.sh` links
+  `~/.config/agent-deck/config.toml` to it, so edit the repo file, then commit and push.
+  Keep secrets out of it: the repo is public.
+- **Copy with Cmd+C:** works inside sessions because of the tmux setting in that file (its
+  comment explains it). To scroll a session's history, press `Ctrl+B` then `[`, use the
+  arrows or PageUp, and press `q` to leave.
 
 ## Docs
 
