@@ -1,0 +1,71 @@
+# Mac setup: how to run it
+
+Two files do the work:
+
+- **Brewfile** lists every app and tool to install. Edit it first.
+- **setup.sh** installs Homebrew, then everything in the Brewfile.
+
+## Step by step
+
+1. **Edit the Brewfile.** Open it in TextEdit. Lines marked `GUESS` are my guesses.
+   Put a `#` at the start of a line to skip it, or remove the `#` to turn an app on.
+2. **Put both files in one folder,** for example `~/mac-setup` (Downloads works too).
+3. **Open Terminal** (press ⌘ Space, type *Terminal*, press Return).
+4. **Go to that folder:**
+   ```bash
+   cd ~/mac-setup
+   ```
+5. **Run the script:**
+   ```bash
+   bash setup.sh
+   ```
+6. **If a window asks to install "Command Line Tools",** click *Install*, wait for it
+   to finish, then run `bash setup.sh` again.
+7. **Type your Mac password when asked.** Nothing shows while you type; that's normal.
+8. **Wait.** The first run takes 10 to 30 minutes, depending on your internet.
+9. **Answer the two short questions at the end** (optional macOS tweaks, git name/email).
+10. **Close and reopen Terminal,** then open each new app once to approve it.
+11. **Start Podman** (one time; it creates the small Linux VM that runs containers):
+    ```bash
+    podman machine init
+    podman machine start
+    ```
+12. **Let the `docker` command use Podman** (one time). There's no Docker Desktop, so
+    the Docker CLI needs an engine to talk to, and Podman provides one:
+    ```bash
+    sudo "$(brew --prefix podman)/bin/podman-mac-helper" install
+    podman machine stop && podman machine start
+    ```
+    Check both with `podman run hello-world` and `docker run hello-world`.
+    `docker compose up` also works; the script already told Docker where the compose plugin is.
+
+## Later
+
+- Add an app: add a line to the Brewfile and run `brew bundle` in that folder.
+- Update everything: `brew update && brew upgrade`
+- See what's in the Brewfile but not installed: `brew bundle check --verbose`
+
+## Security
+
+- **Weekly scan** (`security-scan.sh`): every Monday at 10 AM it checks Homebrew tools for
+  known vulnerabilities (`brew vulns`, OSV.dev), lists outdated apps and tools
+  (`brew outdated --greedy`) and pending macOS updates (`softwareupdate -l`). It shows a
+  notification only when something turns up. Full report: `~/Library/Logs/security-scan-latest.txt`.
+  - Install the schedule:
+    ```bash
+    cp launchd/com.gabriel.security-scan.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.gabriel.security-scan.plist
+    ```
+  - Run it now: `bash security-scan.sh`
+  - Note: `brew vulns` covers command-line tools only, and skips ones whose source isn't on
+    GitHub, GitLab or Codeberg. Apps are covered only by the "outdated" check.
+- **Automatic updates and firewall:** `sudo bash enable-protections.sh`
+- **FileVault:** System Settings → Privacy & Security → FileVault.
+
+## Docker on this Mac
+
+Instead of `podman-mac-helper` (step 12), a Docker context works without `sudo`:
+```bash
+docker context create podman --docker "host=unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}')"
+docker context use podman
+```
