@@ -39,4 +39,5 @@ Read the policy file at the start of each interaction. Your agent instructions l
 ## Running commands
 
 `gh` and `agent-deck` fail inside the Bash sandbox (keychain TLS error, read-only state DB).
-Run them with the sandbox turned off.
+Run them with the sandbox turned off. So do `git` commands in `~/repos/mac-setup` (the sandbox only
+lets you write in your own folder); use them only for the "Improving yourself" flow in POLICY.md.

@@ -103,6 +103,8 @@ Run `agent-deck` to open it; `Enter` opens a session, `Ctrl+Q` goes back to the 
 
   Then open `agent-deck`, select `conductor-<name>`, press Enter and talk to it: "plan: ...",
   "create it", "start <repo> #<n>", "who needs me?". Ctrl+Q goes back to the list.
+  It can also change its own setup ("add an area", "allow this site", "change your rules"): it
+  edits your private workspace or opens a PR here, and merges only when you say so.
 - **Open web pages from sessions:** `deck-open <url>` opens a page in your browser, only for the
   sites in `[browser] allowed_domains` in your workspace (template defaults: GitHub and the Azure
   portal). Claude's sandbox blocks opening apps, so `setup-conductor.sh` lets Claude run just

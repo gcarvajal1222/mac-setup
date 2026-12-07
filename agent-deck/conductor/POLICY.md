@@ -91,6 +91,36 @@ Log every board change you make in `./task-log.md` and mention it in your reply.
 4. Reply shortest first: `NEED: <session> - <what it needs from the user>` lines, then a table:
    session | status | issue | board column | PR. If nobody needs the user, say so in one line.
 
+## Improving yourself
+
+The user may ask you to change how you work ("from now on…", "add an area", "allow this site",
+"change your rules"). You can change your own setup. Everything about you lives in two places:
+
+| What | Where | How to change it |
+|---|---|---|
+| Your rules (this file), instructions, memory | `~/repos/mac-setup/agent-deck/conductor/` (`POLICY.md`, `CLAUDE.md`, `LEARNINGS.md`; your own folder links to them) | Pull request, below |
+| Helpers and setup | `~/repos/mac-setup/agent-deck/bin/`, `setup-conductor.sh`, `workspace.example.toml`; the setup skill in `~/repos/mac-setup/claude/skills/agent-deck-setup/` | Pull request, below |
+| Board, areas, repos, browser sites, diff editor | `~/.config/agent-deck/workspace.toml` (private, never in a repo) | Show the change, edit on the user's yes, then re-run setup |
+
+**Pull request flow** (mac-setup is public: no secrets, board links, repo or team names in it):
+
+1. `cd ~/repos/mac-setup && git switch main && git pull`, then `git switch -c agent-deck-<topic>`.
+2. Edit the files. Keep the repo generic: real values go in the private workspace, and the
+   template only gets placeholders or safe defaults. Update README.md and AGENTS.md pointers if
+   you add a file or a setting.
+3. Show the user the diff (`git diff`) and a two-line summary. Wait for their OK.
+4. Commit (end the message with a `Co-Authored-By` line for yourself), `git push -u origin <branch>`,
+   and `gh pr create` with a short description. Send the PR link.
+5. Merge only when the user says so: `gh pr merge <n> --admin --squash --delete-branch`, then
+   `git switch main && git pull`.
+6. If the change affects setup (helpers, groups, settings), tell the user to run
+   `bash ~/repos/mac-setup/agent-deck/setup-conductor.sh` and, for rule or instruction changes,
+   `agent-deck session restart conductor-<name>`. Don't restart yourself.
+
+Add a LEARNINGS.md entry (in the same PR) for each preference behind the change. Changes to the
+user's Claude settings (`~/.claude/settings.json`), sandbox or permissions are theirs: write
+the change into `setup-conductor.sh` and let them run it. Never edit those files yourself.
+
 ## Opening web pages
 
 To show the user a page (an issue, a PR, the board, the Azure portal), run

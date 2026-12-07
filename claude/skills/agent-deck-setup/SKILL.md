@@ -75,3 +75,6 @@ For each area:
 5. Tell the user, briefly: open `agent-deck`, select `conductor-<name>`, press Enter, and say
    "plan: ...", "create it", "start <repo> #<n>", "who needs me?"; review a session's code with
    `deck-diff "<session title>"`.
+6. Tell them they can now change the setup from the conductor itself ("add an area for X",
+   "allow this site", "change your rules to …"): it edits its private workspace, or opens a
+   mac-setup PR for rules and helpers, and merges only on their yes (POLICY.md, "Improving yourself").
