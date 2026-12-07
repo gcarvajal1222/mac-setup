@@ -14,5 +14,6 @@ h "Last scan report";    head -12 ~/Library/Logs/security-scan-latest.txt
 h "FileVault";           fdesetup status
 h "Firewall";            /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate
 h "Automatic updates";   for k in AutomaticCheckEnabled AutomaticDownload AutomaticallyInstallMacOSUpdates CriticalUpdateInstall ConfigDataInstall; do printf "%-34s %s\n" $k "$(defaults read /Library/Preferences/com.apple.SoftwareUpdate $k 2>/dev/null || echo not-set)"; done
+h "Agent Deck";          agent-deck --version 2>/dev/null || echo "agent-deck not installed"; tmux -V; grep -A1 '^\[tmux\]' ~/.config/agent-deck/config.toml 2>/dev/null || echo "no [tmux] section in ~/.config/agent-deck/config.toml"
 h "GitHub";              gh auth status 2>&1 | head -2
 h "~/repos";             for d in ~/repos/*/; do printf "%-24s %s\n" "$(basename "$d")" "$(git -C "$d" log --oneline -1 2>/dev/null)"; done

@@ -24,6 +24,9 @@ Key choices already made:
 - Docker: the `docker` CLI and `docker compose` only (no Docker Desktop), running on Podman
   through the docker context `podman`.
 - Security scans are weekly, not daily.
+- Agent Deck (`agent-deck`, with tmux) manages AI agent sessions. Its config is
+  `~/.config/agent-deck/config.toml`; `setup.sh` only adds `[tmux] mouse = false` (so Cmd+C
+  copies) and leaves the rest of that file alone.
 
 ## If the user has a Logitech mouse
 

@@ -74,6 +74,17 @@ if [[ -d "$PLUGIN_DIR" ]] && command -v jq >/dev/null 2>&1; then
   fi
 fi
 
+# --- 3c. Agent Deck: let Cmd+C copy inside sessions ----------------------------
+# Agent Deck turns tmux mouse mode on by default, which takes over click-and-drag, so
+# Cmd+C can't copy. `mouse = false` gives the mouse back to the terminal. Trade-off: to
+# scroll a session's history, press Ctrl+B then [ (arrows/PageUp, q to leave).
+AGENT_DECK_CFG="$HOME/.config/agent-deck/config.toml"
+if command -v agent-deck >/dev/null 2>&1 && ! grep -qs '^\[tmux\]' "$AGENT_DECK_CFG"; then
+  say "Agent Deck: turning off tmux mouse mode so Cmd+C copies"
+  mkdir -p "$(dirname "$AGENT_DECK_CFG")"
+  printf '\n[tmux]\n  mouse = false\n' >> "$AGENT_DECK_CFG"
+fi
+
 # --- 4. Optional macOS preferences -------------------------------------------
 read -r -p $'\nApply a few handy macOS settings (Finder shows file extensions,\nfaster key repeat, screenshots saved to ~/Screenshots)? [y/N] ' ans
 if [[ "${ans:-N}" =~ ^[Yy]$ ]]; then

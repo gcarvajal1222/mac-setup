@@ -23,6 +23,7 @@ brew "fzf"              # Fuzzy finder for files and shell history
 brew "tree"             # Show folders as a tree
 brew "htop"             # Better activity monitor in the terminal
 brew "mas"              # Install Mac App Store apps from this file (see bottom)
+brew "tmux"             # Terminal multiplexer (Agent Deck runs each session in tmux)
 
 # -----------------------------------------------------------------------------
 # Programming languages and version managers                          # GUESS
@@ -88,6 +89,8 @@ cask "vlc"                  # Plays any video file
 # -----------------------------------------------------------------------------
 cask "claude"               # Claude desktop app (if it was installed without brew, comment this out)
 cask "claude-code"          # Claude Code CLI (`claude`); shares ~/.claude with the desktop app's Code tab
+tap "asheshgoplani/tap"
+brew "asheshgoplani/tap/agent-deck"  # Agent Deck: one terminal view (TUI) of all your AI agent sessions (`agent-deck`); needs tmux
 
 # -----------------------------------------------------------------------------
 # Fonts

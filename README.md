@@ -73,6 +73,21 @@ docker context create podman --docker "host=unix://$(podman machine inspect --fo
 docker context use podman
 ```
 
+## Agent Deck (AI agent sessions in one view)
+
+The Brewfile installs [Agent Deck](https://github.com/asheshgoplani/agent-deck) and tmux.
+Run `agent-deck` to open it; `Enter` opens a session, `Ctrl+Q` goes back to the list,
+`n` makes a new one (pick "shell" for a plain terminal).
+
+`setup.sh` adds this to `~/.config/agent-deck/config.toml` so Cmd+C copies inside sessions:
+```toml
+[tmux]
+  mouse = false
+```
+The scroll wheel then scrolls Terminal's own history. To scroll a session's history, press
+`Ctrl+B` then `[`, use the arrows or PageUp, and press `q` to leave.
+To undo, delete those two lines and run `tmux set -g mouse on`.
+
 ## Docs
 
 - [PC View: scan results, a terminal and Claude memory files in one app](pc-view/README.md)
