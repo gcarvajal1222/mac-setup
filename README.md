@@ -1,5 +1,8 @@
 # Mac setup: how to run it
 
+This repo is the source of truth for this Mac's setup. Change files here, commit and push; keep no copies elsewhere.
+(The one exception: `~/Library/LaunchAgents/com.gabriel.security-scan.plist` is a copy of `launchd/`, because launchd needs it there.)
+
 Two files do the work:
 
 - **Brewfile** lists every app and tool to install. Edit it first.
