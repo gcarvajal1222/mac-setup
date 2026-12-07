@@ -62,6 +62,7 @@ cask "rectangle"            # Snap windows to halves/quarters with shortcuts (fr
 cask "raycast"              # GUESS: better Spotlight (launcher, clipboard history)
 cask "the-unarchiver"       # Opens .rar, .7z and other archives
 cask "appcleaner"           # Fully removes apps and their leftover files
+cask "logi-options+"        # Logitech Options+ for the Logitech mouse (needs Accessibility, Input Monitoring, Bluetooth approvals)
 cask "1password"            # GUESS: password manager (swap for "bitwarden" if you prefer)
 cask "notion"               # Notion desktop app (confirmed)
 # cask "obsidian"           # GUESS (off): local Markdown notes
