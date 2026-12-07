@@ -85,8 +85,17 @@ if command -v claude >/dev/null 2>&1; then
     claude plugin install agent-deck-kit@agent-deck-kit || true
   fi
 fi
+# The kit's own commands, from PATH or else the newest installed plugin version.
+kit_cmd() { command -v "$1" || ls -d "$HOME"/.claude/plugins/cache/agent-deck-kit/agent-deck-kit/*/bin/"$1" 2>/dev/null | sort -V | tail -1 || true; }
+# Everything the kit needs (its own Brewfile: agent-deck, gh, jq, git, its pinned Python,
+# github-mcp-server), so every Mac has the same versions the kit is tested with.
+doctor_cmd="$(kit_cmd deck-doctor)"
+if [[ -n "$doctor_cmd" ]]; then
+  say "Installing what the Agent Deck kit needs"
+  "$doctor_cmd" --install || echo "Some kit dependencies are missing; run deck-doctor to see which." >&2
+fi
 # Default Agent Deck settings from the kit, if you have none yet (never overwrites yours).
-defaults_cmd="$(command -v deck-defaults || ls -d "$HOME"/.claude/plugins/cache/agent-deck-kit/agent-deck-kit/*/bin/deck-defaults 2>/dev/null | sort -V | tail -1 || true)"
+defaults_cmd="$(kit_cmd deck-defaults)"
 if [[ -n "$defaults_cmd" ]]; then "$defaults_cmd"; fi
 if command -v agent-deck >/dev/null 2>&1 && command -v deck-setup >/dev/null 2>&1 \
    && [[ -f "$HOME/.config/agent-deck/workspace.toml" ]]; then

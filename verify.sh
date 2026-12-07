@@ -14,7 +14,7 @@ h "Last scan report";    head -12 ~/Library/Logs/security-scan-latest.txt
 h "FileVault";           fdesetup status
 h "Firewall";            /usr/libexec/ApplicationFirewall/socketfilterfw --getglobalstate
 h "Automatic updates";   for k in AutomaticCheckEnabled AutomaticDownload AutomaticallyInstallMacOSUpdates CriticalUpdateInstall ConfigDataInstall; do printf "%-34s %s\n" $k "$(defaults read /Library/Preferences/com.apple.SoftwareUpdate $k 2>/dev/null || echo not-set)"; done
-h "Agent Deck";          agent-deck --version 2>/dev/null || echo "agent-deck not installed"; tmux -V; ls ~/.config/agent-deck/config.toml 2>/dev/null || echo "no Agent Deck settings (run deck-setup)"; command -v deck-defaults >/dev/null && deck-defaults --diff | tail -1
+h "Agent Deck";          agent-deck --version 2>/dev/null || echo "agent-deck not installed"; tmux -V; ls ~/.config/agent-deck/config.toml 2>/dev/null || echo "no Agent Deck settings (run deck-setup)"; command -v deck-defaults >/dev/null && deck-defaults --diff | tail -1; command -v deck-doctor >/dev/null && deck-doctor | tail -1
 h "Agent Deck kit";     claude plugin list 2>/dev/null | grep -A2 agent-deck-kit || echo "agent-deck-kit plugin not installed (run setup.sh)"; agent-deck conductor list 2>/dev/null | grep -v '^$' || echo "no conductor (ask Claude to set up agent deck)"; printf "workspace: %s
 " "$(ls ~/.config/agent-deck/workspace.toml 2>/dev/null || echo 'none')"
 h "GitHub";              gh auth status 2>&1 | head -2
