@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # deck-diff: review what an Agent Deck session changed, in the editor set by
-# review.diff_editor in agent-deck/workspace.toml ("vscode" or "git").
+# review.diff_editor in the workspace (see deck-config): "vscode" or "git".
 #
-#   deck-diff "demo-api #1 Add /health endpoint"   by session title (or id, or part of one)
+#   deck-diff "<repo> #<n> <issue title>"           by session title (or id, or part of one)
 #   deck-diff                                       the session you're inside, else this folder
 #   deck-diff --base main "<session>"               compare against another branch
 #

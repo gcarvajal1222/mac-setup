@@ -86,27 +86,24 @@ Run `agent-deck` to open it; `Enter` opens a session, `Ctrl+Q` goes back to the 
 - **Copy with Cmd+C:** works inside sessions because of the tmux setting in that file (its
   comment explains it). To scroll a session's history, press `Ctrl+B` then `[`, use the
   arrows or PageUp, and press `q` to leave.
-- **Conductor (one agent that plans and runs the others):** `conductor-orchestrator` plans
-  work with you, turns it into GitHub issues on your board, starts one session per issue (in
-  that area's group, on its own branch), and tells you which sessions need you.
-  - [`agent-deck/workspace.toml`](agent-deck/workspace.toml): your board link, its structure,
-    your areas/teams (each an Agent Deck group with its repos) and `diff_editor`.
-  - [`agent-deck/conductor/POLICY.md`](agent-deck/conductor/POLICY.md): what it may do. It
-    asks before creating issues or sessions and never merges.
-  - [`agent-deck/conductor/LEARNINGS.md`](agent-deck/conductor/LEARNINGS.md): its memory,
-    shared by every Mac. The repo is public, so keep secrets and client details out.
+- **Conductor (one agent that plans and runs the others):** it plans work with you, turns it
+  into GitHub issues on your board, starts one session per issue (in that area's group, on its
+  own branch), and tells you which sessions need you.
+  - **Set it up by chat:** ask Claude to "set up agent deck". The
+    [`agent-deck-setup`](claude/skills/agent-deck-setup/SKILL.md) skill (linked into
+    `~/.claude/skills` by `setup.sh`) asks for your board, areas/teams, repos and diff editor,
+    writes your private `~/.config/agent-deck/workspace.toml`, and runs
+    [`agent-deck/setup-conductor.sh`](agent-deck/setup-conductor.sh).
+  - [`agent-deck/workspace.example.toml`](agent-deck/workspace.example.toml): the template
+    for that file. Your real values never go in this repo.
+  - [`agent-deck/conductor/`](agent-deck/conductor/): its rules (POLICY.md), instructions
+    (CLAUDE.md) and memory (LEARNINGS.md, shared by every Mac; keep secrets and client details
+    out, the repo is public).
 
-  Set it up (`setup.sh` runs this too), then start it:
-
-  ```bash
-  bash ~/repos/mac-setup/agent-deck/setup-conductor.sh
-  agent-deck session start conductor-orchestrator
-  ```
-
-  Open `agent-deck`, select `conductor-orchestrator`, press Enter and talk to it: "plan: ...",
-  "create it", "start demo-api #3", "who needs me?". Ctrl+Q goes back to the list.
+  Then open `agent-deck`, select `conductor-<name>`, press Enter and talk to it: "plan: ...",
+  "create it", "start <repo> #<n>", "who needs me?". Ctrl+Q goes back to the list.
 - **Review a session's code:** `deck-diff "<session title or part of it>"` opens every changed
-  file in the VS Code diff editor (or plain `git diff`, per `diff_editor`).
+  file in the VS Code diff editor (or plain `git diff`, per `diff_editor` in your workspace).
 
 ## Docs
 

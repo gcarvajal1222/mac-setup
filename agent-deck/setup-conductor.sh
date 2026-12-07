@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # =============================================================================
-# setup-conductor.sh: set up the Agent Deck conductor from agent-deck/workspace.toml
+# setup-conductor.sh: set up the Agent Deck conductor from your workspace file
+# (~/.config/agent-deck/workspace.toml, template: agent-deck/workspace.example.toml).
+# Easiest: ask Claude to "set up agent deck" (the agent-deck-setup skill writes the workspace
+# and runs this).
 # -----------------------------------------------------------------------------
 # What it does (safe to re-run):
 #   1. Links deck-diff and deck-config into /opt/homebrew/bin so they're on PATH.
@@ -20,6 +23,11 @@ say() { printf "\n\033[1;34m==> %s\033[0m\n" "$*"; }
 cfg() { "$HERE/bin/deck-config" "$1"; }
 
 command -v agent-deck >/dev/null || { echo "agent-deck isn't installed (brew bundle)." >&2; exit 1; }
+cfg . >/dev/null   # stops here if there's no workspace file
+if cfg . | grep -q '<[a-z|-]*>'; then
+  echo "The workspace still has <placeholders>. Fill them in first:" >&2
+  cfg . | grep -n '<[a-z|-]*>' >&2; exit 1
+fi
 
 # --- 1. Helpers on PATH -------------------------------------------------------
 BIN="$(brew --prefix)/bin"

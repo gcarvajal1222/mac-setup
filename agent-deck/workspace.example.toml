@@ -1,0 +1,35 @@
+# Template for the Agent Deck conductor's workspace: where work is planned and which repos it
+# lands in. Don't fill it in here. Your real copy lives outside the repo, at
+# ~/.config/agent-deck/workspace.toml (or $DECK_WORKSPACE). The agent-deck-setup skill writes it
+# for you by chat, or copy this file there and replace every <...>.
+
+[conductor]
+name = "orchestrator"              # the session is called conductor-<name>
+
+# The GitHub Projects board where planned work lands as issues.
+[board]
+url = "https://github.com/<users|orgs>/<owner>/projects/<number>"
+status_field = "Status"
+columns = ["Todo", "In Progress", "Done"]   # the Status options on the board, left to right
+new_issue_column = "Todo"                    # where a newly planned issue goes
+
+# How the board is organised. Leave empty until you know.
+[board.structure]
+epics = []          # e.g. [{ title = "<epic>", issue = "<owner>/<repo>#<n>" }]
+labels = []         # labels every planned issue should get, e.g. ["planned"]
+notes = ""          # anything else the conductor should know about the board
+
+# Code review: what deck-diff opens. "vscode" (VS Code diff editor) or "git" (git diff in the terminal).
+[review]
+diff_editor = "vscode"
+
+# Areas: one per team or kind of work. Each becomes an Agent Deck group (use "/" for subgroups,
+# e.g. "<team>/<project>") and lists the repos its work lands in.
+# path = where the repo is cloned on this Mac (~ is fine). Work sessions run in a git worktree of it.
+[[areas]]
+name = "<area>"
+group = "<area>"
+description = "<what this area's work is about>"
+repos = [
+  { repo = "<owner>/<repo>", path = "~/repos/<repo>" },
+]

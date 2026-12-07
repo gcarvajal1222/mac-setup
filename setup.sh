@@ -90,10 +90,24 @@ if [[ -f "$AGENT_DECK_SRC" && "$(readlink "$AGENT_DECK_CFG" 2>/dev/null)" != "$A
   ln -s "$AGENT_DECK_SRC" "$AGENT_DECK_CFG"
 fi
 
-# --- 3d. Agent Deck conductor -----------------------------------------------------
-# Groups, conductor, its policy and memory, and the deck-diff helper, from agent-deck/workspace.toml.
-if command -v agent-deck >/dev/null 2>&1; then
-  read -r -p $'\nSet up the Agent Deck conductor (agent-deck/setup-conductor.sh)? [y/N] ' ans
+# --- 3d. Claude skills ------------------------------------------------------------
+# Link each skill in claude/skills/ into ~/.claude/skills/ (e.g. agent-deck-setup, which sets up
+# the Agent Deck conductor by chat: ask Claude to "set up agent deck").
+mkdir -p "$HOME/.claude/skills"
+for skill in "$SCRIPT_DIR"/claude/skills/*/; do
+  skill="${skill%/}"; dest="$HOME/.claude/skills/$(basename "$skill")"
+  if [[ "$(readlink "$dest" 2>/dev/null)" != "$skill" ]]; then
+    say "Claude skill: linking $(basename "$skill")"
+    [[ -e "$dest" || -L "$dest" ]] && mv "$dest" "$dest.backup-$(date +%Y%m%d-%H%M%S)"
+    ln -s "$skill" "$dest"
+  fi
+done
+
+# --- 3e. Agent Deck conductor -----------------------------------------------------
+# Needs your workspace file (~/.config/agent-deck/workspace.toml). Without it, ask Claude to
+# "set up agent deck" after this script finishes.
+if command -v agent-deck >/dev/null 2>&1 && [[ -f "$HOME/.config/agent-deck/workspace.toml" ]]; then
+  read -r -p $'\nSet up the Agent Deck conductor from your workspace file? [y/N] ' ans
   if [[ "${ans:-N}" =~ ^[Yy]$ ]]; then bash "$SCRIPT_DIR/agent-deck/setup-conductor.sh"; fi
 fi
 
@@ -129,4 +143,5 @@ Next steps you'll do by hand:
       sudo "$(brew --prefix podman)/bin/podman-mac-helper" install
       podman machine stop && podman machine start
   • Close and reopen Terminal so `brew` is on your PATH everywhere.
+  • Agent Deck conductor: ask Claude to "set up agent deck" (the agent-deck-setup skill).
 MSG
