@@ -80,9 +80,9 @@ The Brewfile installs [Agent Deck](https://github.com/asheshgoplani/agent-deck) 
 Run `agent-deck` to open it; `Enter` opens a session, `Ctrl+Q` goes back to the list,
 `n` makes a new one (pick "shell" for a plain terminal).
 
-- **Settings:** [`agent-deck/config.toml`](agent-deck/config.toml). `setup.sh` links
-  `~/.config/agent-deck/config.toml` to it, so edit the repo file, then commit and push.
-  Keep secrets out of it: the repo is public.
+- **Settings:** `~/.config/agent-deck/config.toml`. Its defaults come from
+  [agent-deck-kit](https://github.com/gcarvajal1222/agent-deck-kit), whose `deck-setup` installs
+  them if you have none; after that the file is yours to change.
 - **Copy with Cmd+C:** works inside sessions because of the tmux setting in that file (its
   comment explains it). To scroll a session's history, press `Ctrl+B` then `[`, use the
   arrows or PageUp, and press `q` to leave.

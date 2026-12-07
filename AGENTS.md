@@ -17,7 +17,6 @@ goes here: edit, commit, push. Don't keep copies of these files anywhere else on
 | `security-scan.sh` | Weekly scan: `brew vulns` (known CVEs in CLI tools), `brew outdated --greedy`, `softwareupdate -l`. Notifies only on findings; report at `~/Library/Logs/security-scan-latest.txt`. |
 | `launchd/com.gabriel.security-scan.plist` | Schedules the weekly scan (the day and time are in the file). Its only copy outside the repo is in `~/Library/LaunchAgents/` (launchd needs it there); re-copy and reload after changing it. |
 | `verify.sh` | Read-only status check of everything above. Run it first when asked "is everything set up?" |
-| `agent-deck/config.toml` | Agent Deck settings; `setup.sh` symlinks `~/.config/agent-deck/config.toml` here. |
 | `docs/` | Guides for specific hardware and setups. |
 | `pc-view/` | Source of the **PC View** artifact (scan results, terminal, Claude memory files), installable as an app from the Claude desktop app. See its README. |
 
@@ -25,11 +24,11 @@ Key choices already made:
 - Docker: the `docker` CLI and `docker compose` only (no Docker Desktop), running on Podman
   through the docker context `podman`.
 - Security scans are weekly, not daily.
-- Agent Deck (`agent-deck`, with tmux) manages AI agent sessions. Its config is
-  `agent-deck/config.toml` in this repo; `setup.sh` symlinks `~/.config/agent-deck/config.toml`
-  to it, so edit the repo file. Keep secrets out of it: the repo is public.
+- Agent Deck (`agent-deck`, with tmux) manages AI agent sessions. Its default settings
+  come from agent-deck-kit (`deck-setup` installs `~/.config/agent-deck/config.toml` if missing);
+  change defaults there, and your own copy in `~/.config/agent-deck/`.
 - In README.md and AGENTS.md, point to the file that holds a setting (Brewfile,
-  `agent-deck/config.toml`, the plist) instead of repeating its values.
+  the plist) instead of repeating its values.
 
 ## If the user has a Logitech mouse
 
