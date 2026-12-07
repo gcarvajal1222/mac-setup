@@ -74,25 +74,10 @@ if [[ -d "$PLUGIN_DIR" ]] && command -v jq >/dev/null 2>&1; then
   fi
 fi
 
-# --- 3c. Agent Deck config ------------------------------------------------------
-# Link ~/.config/agent-deck/config.toml to agent-deck/config.toml in this repo, so the repo
-# stays the only copy. An existing real file is kept as config.toml.backup-<date-time>.
-AGENT_DECK_SRC="$SCRIPT_DIR/agent-deck/config.toml"
-AGENT_DECK_CFG="$HOME/.config/agent-deck/config.toml"
-if [[ -f "$AGENT_DECK_SRC" && "$(readlink "$AGENT_DECK_CFG" 2>/dev/null)" != "$AGENT_DECK_SRC" ]]; then
-  say "Agent Deck: linking its config to $AGENT_DECK_SRC"
-  mkdir -p "$(dirname "$AGENT_DECK_CFG")"
-  if [[ -e "$AGENT_DECK_CFG" || -L "$AGENT_DECK_CFG" ]]; then
-    backup="$AGENT_DECK_CFG.backup-$(date +%Y%m%d-%H%M%S)"
-    mv "$AGENT_DECK_CFG" "$backup"
-    echo "Your old Agent Deck config is saved as $backup"
-  fi
-  ln -s "$AGENT_DECK_SRC" "$AGENT_DECK_CFG"
-fi
-
 # --- 3d. Agent Deck kit (conductor, setup skill, deck-* commands) ------------------
 # Lives in its own repo: https://github.com/gcarvajal1222/agent-deck-kit. Installed as a Claude
-# Code plugin; your private settings stay in ~/.config/agent-deck/workspace.toml.
+# Code plugin; your private settings stay in ~/.config/agent-deck/workspace.toml. Its deck-setup
+# installs default Agent Deck settings (~/.config/agent-deck/config.toml) if there are none.
 if command -v claude >/dev/null 2>&1; then
   if ! claude plugin list 2>/dev/null | grep -q 'agent-deck-kit'; then
     say "Installing the agent-deck-kit Claude plugin"
@@ -100,6 +85,9 @@ if command -v claude >/dev/null 2>&1; then
     claude plugin install agent-deck-kit@agent-deck-kit || true
   fi
 fi
+# Default Agent Deck settings from the kit, if you have none yet (never overwrites yours).
+defaults_cmd="$(command -v deck-defaults || ls -d "$HOME"/.claude/plugins/cache/agent-deck-kit/agent-deck-kit/*/bin/deck-defaults 2>/dev/null | sort -V | tail -1 || true)"
+if [[ -n "$defaults_cmd" ]]; then "$defaults_cmd"; fi
 if command -v agent-deck >/dev/null 2>&1 && command -v deck-setup >/dev/null 2>&1 \
    && [[ -f "$HOME/.config/agent-deck/workspace.toml" ]]; then
   read -r -p $'\nSet up the Agent Deck conductor from your workspace file (deck-setup)? [y/N] ' ans
