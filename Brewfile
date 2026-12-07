@@ -38,6 +38,7 @@ brew "uv"               # GUESS: fast Python package/project manager
 # Developer apps
 # -----------------------------------------------------------------------------
 cask "visual-studio-code"   # Code editor
+vscode "anthropic.claude-code"  # Claude Code extension for VS Code (sign in with your Claude subscription, no API key)
 cask "iterm2"               # GUESS: nicer terminal than the built-in Terminal app
 brew "docker"               # Docker CLI only (no Docker Desktop). It runs containers through Podman below
 brew "docker-compose"       # `docker compose` plugin (setup.sh tells Docker where to find it)
