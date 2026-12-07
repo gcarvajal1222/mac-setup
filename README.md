@@ -86,25 +86,12 @@ Run `agent-deck` to open it; `Enter` opens a session, `Ctrl+Q` goes back to the 
 - **Copy with Cmd+C:** works inside sessions because of the tmux setting in that file (its
   comment explains it). To scroll a session's history, press `Ctrl+B` then `[`, use the
   arrows or PageUp, and press `q` to leave.
-- **Conductor (one agent that plans and runs the others):** it plans work with you, turns it
-  into GitHub issues on your board, starts one session per issue (in that area's group, on its
-  own branch), and tells you which sessions need you.
-  - **Set it up by chat:** ask Claude to "set up agent deck". The
-    [`agent-deck-setup`](claude/skills/agent-deck-setup/SKILL.md) skill (linked into
-    `~/.claude/skills` by `setup.sh`) imports your board from its link
-    ([`deck-board-import`](agent-deck/bin/deck-board-import)), asks for areas/teams and diff editor,
-    writes your private `~/.config/agent-deck/workspace.toml`, and runs
-    [`agent-deck/setup-conductor.sh`](agent-deck/setup-conductor.sh).
-  - [`agent-deck/workspace.example.toml`](agent-deck/workspace.example.toml): the template
-    for that file. Your real values never go in this repo.
-  - [`agent-deck/conductor/`](agent-deck/conductor/): its rules (POLICY.md), instructions
-    (CLAUDE.md) and memory (LEARNINGS.md, shared by every Mac; keep secrets and client details
-    out, the repo is public).
-
-  Then open `agent-deck`, select `conductor-<name>`, press Enter and talk to it: "plan: ...",
-  "create it", "start <repo> #<n>", "who needs me?". Ctrl+Q goes back to the list.
-- **Review a session's code:** `deck-diff "<session title or part of it>"` opens every changed
-  file in the VS Code diff editor (or plain `git diff`, per `diff_editor` in your workspace).
+- **Conductor and setup skill:** they live in their own repo,
+  [agent-deck-kit](https://github.com/gcarvajal1222/agent-deck-kit), installed by `setup.sh` as a
+  Claude Code plugin. Ask Claude to "set up agent deck". Your private settings are in
+  `~/.config/agent-deck/workspace.toml`; the conductor's memory is
+  [`agent-deck/LEARNINGS.md`](agent-deck/LEARNINGS.md) here (set as `memory_file` in that
+  workspace, so every Mac shares it). The repo is public: keep secrets and client details out.
 
 ## Docs
 
