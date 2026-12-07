@@ -88,10 +88,9 @@ Run `agent-deck` to open it; `Enter` opens a session, `Ctrl+Q` goes back to the 
   arrows or PageUp, and press `q` to leave.
 - **Conductor and setup skill:** they live in their own repo,
   [agent-deck-kit](https://github.com/gcarvajal1222/agent-deck-kit), installed by `setup.sh` as a
-  Claude Code plugin. Ask Claude to "set up agent deck". Your private settings are in
-  `~/.config/agent-deck/workspace.toml`; the conductor's memory is
-  [`agent-deck/LEARNINGS.md`](agent-deck/LEARNINGS.md) here (set as `memory_file` in that
-  workspace, so every Mac shares it). The repo is public: keep secrets and client details out.
+  Claude Code plugin. Ask Claude to "set up agent deck". Your private settings
+  (`~/.config/agent-deck/workspace.toml`) and the conductor's personal memory
+  (`~/.config/agent-deck/LEARNINGS.md`) stay on each Mac, outside any repo.
 
 ## Docs
 
