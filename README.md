@@ -72,3 +72,7 @@ Instead of `podman-mac-helper` (step 12), a Docker context works without `sudo`:
 docker context create podman --docker "host=unix://$(podman machine inspect --format '{{.ConnectionInfo.PodmanSocket.Path}}')"
 docker context use podman
 ```
+
+## Docs
+
+- [Logitech mouse: window switching with Logi Options+](docs/logi-mouse-window-switching.md)
