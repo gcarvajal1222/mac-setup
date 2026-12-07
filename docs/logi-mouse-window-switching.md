@@ -21,7 +21,7 @@ Mouse: **Logitech Lift** (vertical). Logi Options+ is installed by the Brewfile
 | SmartWheel click         | Maximize window      |
 | Thumb button (upper)     | Desktop left         |
 | Thumb button (lower)     | Desktop right        |
-| Top button (behind wheel)| Change pointer speed |
+| Top button (behind wheel)| Close window         |
 
 These are built-in Options+ actions, so no keyboard shortcuts need to be recorded. This
 layout replaces the earlier keyboard-shortcut approach (Ctrl+Cmd+F / Ctrl+←/→), which
