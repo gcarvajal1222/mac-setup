@@ -75,4 +75,4 @@ docker context use podman
 
 ## Docs
 
-- [Logitech mouse: window switching with Logi Options+](docs/logi-mouse-window-switching.md)
+- [Logitech mouse (Lift): button layout for Logi Options+](docs/logi-mouse-window-switching.md)
