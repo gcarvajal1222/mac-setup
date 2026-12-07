@@ -1,7 +1,7 @@
 # Conductor memory
 
 The user's orchestration preferences and decisions, kept in `~/repos/mac-setup` so every Mac's
-conductor shares them. The conductor reads this at startup and adds to it. **This repo is
+conductor shares them (`[conductor] memory_file` in the private workspace points here). The conductor reads this at startup and adds to it. **This repo is
 public:** no secrets, tokens, client-confidential details or personal data.
 
 ## Standing preferences

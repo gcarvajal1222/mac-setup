@@ -90,25 +90,20 @@ if [[ -f "$AGENT_DECK_SRC" && "$(readlink "$AGENT_DECK_CFG" 2>/dev/null)" != "$A
   ln -s "$AGENT_DECK_SRC" "$AGENT_DECK_CFG"
 fi
 
-# --- 3d. Claude skills ------------------------------------------------------------
-# Link each skill in claude/skills/ into ~/.claude/skills/ (e.g. agent-deck-setup, which sets up
-# the Agent Deck conductor by chat: ask Claude to "set up agent deck").
-mkdir -p "$HOME/.claude/skills"
-for skill in "$SCRIPT_DIR"/claude/skills/*/; do
-  skill="${skill%/}"; dest="$HOME/.claude/skills/$(basename "$skill")"
-  if [[ "$(readlink "$dest" 2>/dev/null)" != "$skill" ]]; then
-    say "Claude skill: linking $(basename "$skill")"
-    [[ -e "$dest" || -L "$dest" ]] && mv "$dest" "$dest.backup-$(date +%Y%m%d-%H%M%S)"
-    ln -s "$skill" "$dest"
+# --- 3d. Agent Deck kit (conductor, setup skill, deck-* commands) ------------------
+# Lives in its own repo: https://github.com/gcarvajal1222/agent-deck-kit. Installed as a Claude
+# Code plugin; your private settings stay in ~/.config/agent-deck/workspace.toml.
+if command -v claude >/dev/null 2>&1; then
+  if ! claude plugin list 2>/dev/null | grep -q 'agent-deck-kit'; then
+    say "Installing the agent-deck-kit Claude plugin"
+    claude plugin marketplace add gcarvajal1222/agent-deck-kit || true
+    claude plugin install agent-deck-kit@agent-deck-kit || true
   fi
-done
-
-# --- 3e. Agent Deck conductor -----------------------------------------------------
-# Needs your workspace file (~/.config/agent-deck/workspace.toml). Without it, ask Claude to
-# "set up agent deck" after this script finishes.
-if command -v agent-deck >/dev/null 2>&1 && [[ -f "$HOME/.config/agent-deck/workspace.toml" ]]; then
-  read -r -p $'\nSet up the Agent Deck conductor from your workspace file? [y/N] ' ans
-  if [[ "${ans:-N}" =~ ^[Yy]$ ]]; then bash "$SCRIPT_DIR/agent-deck/setup-conductor.sh"; fi
+fi
+if command -v agent-deck >/dev/null 2>&1 && command -v deck-setup >/dev/null 2>&1 \
+   && [[ -f "$HOME/.config/agent-deck/workspace.toml" ]]; then
+  read -r -p $'\nSet up the Agent Deck conductor from your workspace file (deck-setup)? [y/N] ' ans
+  if [[ "${ans:-N}" =~ ^[Yy]$ ]]; then deck-setup; fi
 fi
 
 # --- 4. Optional macOS preferences -------------------------------------------
@@ -143,5 +138,5 @@ Next steps you'll do by hand:
       sudo "$(brew --prefix podman)/bin/podman-mac-helper" install
       podman machine stop && podman machine start
   • Close and reopen Terminal so `brew` is on your PATH everywhere.
-  • Agent Deck conductor: ask Claude to "set up agent deck" (the agent-deck-setup skill).
+  • Agent Deck conductor: ask Claude to "set up agent deck" (agent-deck-kit plugin).
 MSG
