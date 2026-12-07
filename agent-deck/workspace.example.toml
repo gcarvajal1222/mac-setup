@@ -30,6 +30,13 @@ notes = ""          # anything else the conductor should know about the board
 [review]
 diff_editor = "vscode"
 
+# Sites that Agent Deck sessions (the conductor and work sessions) may open in your browser with
+# `deck-open <url>`. Claude's sandbox blocks opening apps; setup-conductor.sh lets Claude run only
+# deck-open outside it. A domain also allows its subdomains. Leave empty to allow none.
+[browser]
+app = "Google Chrome"              # or "Safari", "Microsoft Edge"; "" = your default browser
+allowed_domains = ["github.com", "portal.azure.com"]   # defaults; add or remove sites here
+
 # Areas: one per team or kind of work. Each becomes an Agent Deck group (use "/" for subgroups,
 # e.g. "<team>/<project>") and lists the repos its work lands in.
 # path = where the repo is cloned on this Mac (~ is fine). Work sessions run in a git worktree of it.

@@ -103,6 +103,10 @@ Run `agent-deck` to open it; `Enter` opens a session, `Ctrl+Q` goes back to the 
 
   Then open `agent-deck`, select `conductor-<name>`, press Enter and talk to it: "plan: ...",
   "create it", "start <repo> #<n>", "who needs me?". Ctrl+Q goes back to the list.
+- **Open web pages from sessions:** `deck-open <url>` opens a page in your browser, only for the
+  sites in `[browser] allowed_domains` in your workspace (template defaults: GitHub and the Azure
+  portal). Claude's sandbox blocks opening apps, so `setup-conductor.sh` lets Claude run just
+  `deck-open` outside it ([`agent-deck/bin/deck-open`](agent-deck/bin/deck-open)).
 - **Review a session's code:** `deck-diff "<session title or part of it>"` opens every changed
   file in the VS Code diff editor (or plain `git diff`, per `diff_editor` in your workspace).
 

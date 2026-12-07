@@ -12,6 +12,9 @@
 #   3. Sets up the conductor named in [conductor] with conductor/POLICY.md as its rules,
 #      without the heartbeat timer or the standing-orders timer.
 #   4. Links the conductor's LEARNINGS.md (its memory) to conductor/LEARNINGS.md here.
+#   5. If the workspace has [browser] allowed_domains: lets Claude Code run `deck-open` outside
+#      its sandbox without asking (user settings, ~/.claude/settings.json), so the conductor and
+#      work sessions can open those sites. Only deck-open; it refuses every other site.
 #
 # Note: `agent-deck conductor setup` also installs Agent Deck's own launch agent
 # (com.agentdeck.transition-notifier) that tells a conductor when its sessions change.
@@ -32,7 +35,7 @@ fi
 
 # --- 1. Helpers on PATH -------------------------------------------------------
 BIN="$(brew --prefix)/bin"
-for tool in deck-diff deck-config deck-board-import; do
+for tool in deck-diff deck-config deck-board-import deck-open; do
   if [[ "$(readlink "$BIN/$tool" 2>/dev/null)" != "$HERE/bin/$tool" ]]; then
     say "Linking $tool into $BIN"
     ln -sf "$HERE/bin/$tool" "$BIN/$tool"
@@ -85,6 +88,23 @@ if [[ "$(readlink "$DIR/LEARNINGS.md" 2>/dev/null)" != "$HERE/conductor/LEARNING
     mv "$DIR/LEARNINGS.md" "$DIR/LEARNINGS.md.backup-$(date +%Y%m%d-%H%M%S)"
   fi
   ln -sf "$HERE/conductor/LEARNINGS.md" "$DIR/LEARNINGS.md"
+fi
+
+# --- 5. Browser access (deck-open) ------------------------------------------------
+# Claude Code's sandbox blocks opening apps. Let it run only `deck-open` outside the sandbox and
+# without a prompt; deck-open itself only opens https pages on [browser] allowed_domains.
+SETTINGS="$HOME/.claude/settings.json"
+if [[ -n "$(cfg '.browser.allowed_domains // [] | .[]')" ]]; then
+  [[ -s "$SETTINGS" ]] || echo '{}' > "$SETTINGS"
+  if ! jq -e '(.sandbox.excludedCommands // []) | index("deck-open *")' "$SETTINGS" >/dev/null \
+     || ! jq -e '(.permissions.allow // []) | index("Bash(deck-open *)")' "$SETTINGS" >/dev/null; then
+    say "Letting Claude sessions open $(cfg '.browser.allowed_domains | join(", ")') with deck-open"
+    cp "$SETTINGS" "$SETTINGS.backup-$(date +%Y%m%d-%H%M%S)"
+    tmp="$(mktemp)"
+    jq '.sandbox.excludedCommands = ((.sandbox.excludedCommands // []) - ["deck-open *"] + ["deck-open *"])
+      | .permissions.allow = ((.permissions.allow // []) - ["Bash(deck-open *)"] + ["Bash(deck-open *)"])' \
+      "$SETTINGS" > "$tmp" && mv "$tmp" "$SETTINGS"
+  fi
 fi
 
 say "Done. Start it with:  agent-deck session start conductor-$NAME"

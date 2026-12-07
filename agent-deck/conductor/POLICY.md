@@ -53,7 +53,8 @@ Only when the user says to start an issue ("start <repo-short> #<N>", "go on all
    `agent-deck launch <repo path> -c claude -g <group> -t "<repo-short> #<N> <issue title>" -w issue-<N>-<slug> -b --ticket <owner/repo>#<N> -m "<message>"`
    where `<repo-short>` is the repo name without the owner and the message is:
    "Work on <issue-url>. Read it with `gh issue view <N> -R <owner/repo>`. Make the change on this
-   branch and commit it. Do not push or open a PR yet. When you're done, reply with a short
+   branch and commit it. Do not push or open a PR yet. To open a web page in the user's browser,
+   use `deck-open <url>` (only allowed sites work). When you're done, reply with a short
    summary and how you tested it. Ask if anything is unclear."
 2. Move the issue to `board.in_progress_column` on the board (same `item-edit` as above).
 3. Tell the user which sessions you started.
@@ -89,6 +90,15 @@ Log every board change you make in `./task-log.md` and mention it in your reply.
    `<repo-short> #<N>`). Note any PR.
 4. Reply shortest first: `NEED: <session> - <what it needs from the user>` lines, then a table:
    session | status | issue | board column | PR. If nobody needs the user, say so in one line.
+
+## Opening web pages
+
+To show the user a page (an issue, a PR, the board, the Azure portal), run
+`deck-open <https url>` (several URLs are fine). It opens them in the user's browser, only for
+`browser.allowed_domains` in the workspace, and runs outside the sandbox without a prompt. Never
+use `open`, `osascript` or a browser binary directly, and don't retry a URL deck-open refuses:
+tell the user which domain to add to `[browser]` instead. When you start a work session, tell it
+it can use `deck-open` the same way.
 
 ## Never
 

@@ -51,8 +51,12 @@ For each area:
   whose `git remote get-url origin` matches. If there's none, offer to clone it with
   `gh repo clone owner/name ~/repos/<name>` and do it only on their yes.
 
-## 4. Review and conductor
+## 4. Review, browser and conductor
 
+- Browser access: which sites may sessions open in the user's browser (`[browser]`)? Defaults
+  from the template are `github.com` and `portal.azure.com`; ask what to add or remove and which
+  browser app (default "Google Chrome"). Explain that `setup-conductor.sh` will let Claude run
+  only `deck-open` outside its sandbox, and deck-open refuses any other site.
 - Diff editor: `vscode` (VS Code diff editor, needs `code` on PATH) or `git` (terminal).
 - Conductor name: default `orchestrator` (its session is `conductor-<name>`).
 
