@@ -75,4 +75,5 @@ docker context use podman
 
 ## Docs
 
+- [PC View: scan results, a terminal and Claude memory files in one app](pc-view/README.md)
 - [Logitech mouse (Lift): button layout for Logi Options+](docs/logi-mouse-window-switching.md)
