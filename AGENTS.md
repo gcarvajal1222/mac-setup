@@ -18,6 +18,7 @@ goes here: edit, commit, push. Don't keep copies of these files anywhere else on
 | `launchd/com.gabriel.security-scan.plist` | Runs the scan Mondays at 10:00. Its only copy outside the repo is in `~/Library/LaunchAgents/` (launchd needs it there); re-copy and reload after changing it. |
 | `verify.sh` | Read-only status check of everything above. Run it first when asked "is everything set up?" |
 | `docs/` | Guides for specific hardware and setups. |
+| `pc-view/` | Source of the **PC View** artifact (scan results, terminal, Claude memory files), installable as an app from the Claude desktop app. See its README. |
 
 Key choices already made:
 - Docker: the `docker` CLI and `docker compose` only (no Docker Desktop), running on Podman
@@ -43,6 +44,9 @@ screen, and per-app Options+ profiles that override All Applications. Don't edit
 4. **The repo is the source of truth:** change files here, commit and push. Don't create
    duplicates elsewhere, and point to this repo instead of copying from it.
 5. After changes, `bash verify.sh` shows whether everything is still in place.
+6. **PC View lives in `pc-view/`:** make every change to the PC View artifact there, commit
+   and push, then republish the artifact from those files. Keep personal data out of it (the
+   repo is public): the page reads memory files from the Mac at run time.
 
 ## GitHub repo settings
 

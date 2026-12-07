@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC View</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="xterm.css">
+<style>
+/* VOICE: a calm control panel for one person's own Mac, factual, no alarm unless there is something real.
+   IDEA: the status strip on a lab instrument: three readouts, then the instrument itself.
+   PICTURE: the live terminal, large, is the working thing; the scan readout sits beside it.
+   COLOUR and TYPE: Ice and ink. Ice ground, deep ink, one hot pink for findings. Space Grotesk + Inter, mono for the shell.
+   LAYOUT: drag strip with title and readouts; scan + terminal side by side; memory notes below. Stacks under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#dff1f7);--card:light-dark(#ffffff,#0b2f3e);--line:light-dark(#b7d9e4,#1d4a5c);--mute:light-dark(#3f6170,#9cc2cf);--hot:#ff2e7e;--ok:light-dark(#0a7a55,#5fd3a6);--term:#06222e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0;line-height:1.05}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:20px}
+.top{padding:44px max(4vw,16px) 18px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;app-region:drag}
+.top button,.top a{app-region:no-drag}
+.sub{color:var(--mute);font-size:14px;margin-top:6px}
+.reads{display:flex;flex-wrap:wrap;gap:10px;margin-inline-start:auto}
+.read{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:120px}
+.read b{display:block;font:600 clamp(22px,3vw,30px)/1.1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.read span{font-size:13px;color:var(--mute)}
+.read.bad b{color:var(--hot)}.read.good b{color:var(--ok)}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;padding:0 max(4vw,16px) 18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.ph{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ph h2{margin-inline-end:auto}
+button{font:500 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}button:disabled{opacity:.5;cursor:default}
+.note{font-size:14px;color:var(--mute);margin:0}
+.sec{border-top:1px solid var(--line);padding-top:10px}
+.sec h3{font:600 14px Inter,sans-serif;margin:0 0 6px;display:flex;gap:8px}.sec h3 em{font-style:normal;color:var(--mute);font-weight:500}
+.sec ul{margin:0;padding-inline-start:18px;font:13px/1.6 "JetBrains Mono",monospace;font-variant-ligatures:none}
+.sec li.v{color:var(--hot)}
+.empty{font-size:14px;color:var(--ok)}
+details summary{cursor:pointer;font-size:14px;color:var(--mute)}
+pre{overflow:auto;max-height:280px;font:12.5px/1.5 "JetBrains Mono",monospace;background:var(--bg);border-radius:10px;padding:10px;margin:8px 0 0;white-space:pre-wrap}
+#termwrap{background:var(--term);border-radius:12px;padding:10px;height:clamp(340px,56vh,620px);position:relative}
+#term{position:absolute;inset:10px}
+.gate{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;color:#dff1f7;padding:20px;font-size:15px}
+.gate[hidden],.gate [hidden]{display:none}
+.gate button{color:#06222e;background:#dff1f7;border:0;justify-self:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font:13px "JetBrains Mono",monospace;min-height:36px}
+.mem{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:16px}
+.tabs{display:flex;flex-direction:column;gap:4px}
+.tabs button{text-align:start;border-color:transparent;font-size:14px}
+.tabs button[aria-selected=true]{background:var(--bg);border-color:var(--line);font-weight:600}
+.tabs .grp{font-size:12px;color:var(--mute);margin:10px 4px 2px}
+#memtext{max-height:420px;margin:0;font:14px/1.6 Inter,sans-serif;white-space:pre-wrap}
+.foot{padding:0 max(4vw,16px) 28px}
+@media(max-width:900px){.grid,.mem{grid-template-columns:minmax(0,1fr)}.reads{margin-inline-start:0}}
+@media(prefers-reduced-motion:no-preference){.read b{transition:color .3s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>PC View</h1><div class="sub" id="host">Your Mac setup at a glance</div></div>
+  <div class="reads">
+    <div class="read" id="r-v"><b>–</b><span>vulnerabilities</span></div>
+    <div class="read" id="r-o"><b>–</b><span>outdated apps</span></div>
+    <div class="read" id="r-u"><b>–</b><span>macOS updates</span></div>
+  </div>
+</header>
+
+<main class="grid">
+  <section class="panel" aria-labelledby="h-scan">
+    <div class="ph"><h2 id="h-scan">Security scan</h2>
+      <button id="reload" disabled>Reload report</button>
+      <button id="runscan" class="pri" disabled>Run scan now</button></div>
+    <p class="note" id="scanmeta">The weekly scan runs Mondays at 10 AM and writes ~/Library/Logs/security-scan-latest.txt. This panel reads that report.</p>
+    <div id="scanbody"></div>
+    <details><summary>Full report</summary><pre id="raw">No report loaded yet.</pre></details>
+  </section>
+
+  <section class="panel" aria-labelledby="h-term">
+    <div class="ph"><h2 id="h-term">Terminal</h2><button id="restart" disabled>New shell</button></div>
+    <div class="chips" aria-label="Commands to type in (you press Return)">
+      <button data-cmd="bash ~/repos/mac-setup/verify.sh">verify.sh</button>
+      <button data-cmd="brew vulns">brew vulns</button>
+      <button data-cmd="brew outdated --greedy">brew outdated</button>
+      <button data-cmd="softwareupdate -l">softwareupdate -l</button>
+      <button data-cmd="cd ~/repos/mac-setup && git pull">git pull setup</button>
+    </div>
+    <div id="termwrap"><div id="term"></div><div class="gate" id="gate"><span id="gatetxt">Loading…</span><button id="gatebtn" hidden></button></div></div>
+    <p class="note">Shortcut buttons only type the command. Nothing runs until you press Return.</p>
+  </section>
+</main>
+
+<section class="foot">
+  <div class="panel" aria-labelledby="h-mem">
+    <div class="ph"><h2 id="h-mem">Memory notes</h2><button id="memreload" disabled>Rescan Mac</button></div>
+    <p class="note" id="memmeta">Claude memory files on this Mac: ~/.claude/CLAUDE.md, Claude Code project memory, and CLAUDE.md or AGENTS.md in each folder under ~/repos.</p>
+    <div class="mem"><nav class="tabs" id="tabs"></nav><pre id="memtext">Loading…</pre></div>
+  </div>
+</section>
+
+<script src="xterm.js"></script>
+<script src="addon-fit.js"></script>
+<script type="module">
+{
+const $ = (id) => document.getElementById(id);
+const say = (el, t) => { el.textContent = t; };
+let desktop = null, full = false;
+
+/* ---------- Memory ---------- */
+const mem = { project: [], local: [] };
+let memSel = null;
+function drawTabs() {
+  const nav = $("tabs"); nav.replaceChildren();
+  const group = (label, list, kind) => {
+    if (!list.length) return;
+    const g = document.createElement("div"); g.className = "grp"; g.textContent = label; nav.append(g);
+    list.forEach((f, i) => {
+      const b = document.createElement("button");
+      b.textContent = f.name; b.title = f.path || f.name;
+      const key = kind + i;
+      b.setAttribute("aria-selected", String(memSel === key));
+      b.onclick = () => { memSel = key; drawTabs(); };
+      nav.append(b);
+    });
+  };
+  group("Project memory", mem.project, "p");
+  group("Claude memory on this Mac", mem.local, "l");
+  if (!memSel || (memSel[0] === "p" && !mem.project.length)) memSel = mem.project.length ? "p0" : mem.local.length ? "l0" : null;
+  const list = memSel?.[0] === "l" ? mem.local : mem.project;
+  const f = list[Number(memSel?.slice(1))];
+  say($("memtext"), f ? f.text : full ? "No memory files found in ~/.claude or ~/repos." : "Open PC View as an app on your Mac to read its Claude memory files.");
+  nav.querySelectorAll("button").forEach((b) => { if (b.title === (f?.path || f?.name)) b.setAttribute("aria-selected", "true"); });
+}
+async function loadProjectMemory() {
+  // Optional: a private copy of this page may ship memory.json with project notes. The public repo does not.
+  try {
+    const r = await fetch("memory.json");
+    if (r.ok) { const j = await r.json(); mem.project = j.files || []; if (j.asOf) say($("memmeta"), `Project notes as of ${j.asOf}, plus Claude memory files found on this Mac.`); }
+  } catch {}
+  drawTabs();
+}
+async function loadLocalMemory() {
+  if (!full) return;
+  const out = [];
+  const tryRead = async (path, name) => {
+    try { const text = await desktop.fs.readFile(path, "utf8"); out.push({ name, path, text }); } catch {}
+  };
+  await tryRead("~/.claude/CLAUDE.md", "~/.claude/CLAUDE.md");
+  try {
+    const projects = await desktop.fs.readdir("~/.claude/projects");
+    for (const p of projects.filter((d) => d.isDirectory)) {
+      const dir = `~/.claude/projects/${p.name}/memory`;
+      let files = []; try { files = await desktop.fs.readdir(dir); } catch { continue; }
+      for (const f of files.filter((x) => x.isFile && x.name.endsWith(".md")))
+        await tryRead(`${dir}/${f.name}`, `${p.name.replace(/^-Users-[^-]+-?/, "~/").slice(0, 28)} / ${f.name}`);
+    }
+  } catch {}
+  try {
+    for (const r of (await desktop.fs.readdir("~/repos")).filter((d) => d.isDirectory))
+      for (const f of ["CLAUDE.md", "AGENTS.md"]) if (await desktop.fs.exists(`~/repos/${r.name}/${f}`)) await tryRead(`~/repos/${r.name}/${f}`, `${r.name} / ${f}`);
+  } catch {}
+  mem.local = out; drawTabs();
+}
+
+/* ---------- Scan report ---------- */
+const REPORT = "~/Library/Logs/security-scan-latest.txt";
+function setRead(id, n) {
+  const el = $(id); el.querySelector("b").textContent = n == null ? "–" : String(n);
+  el.className = "read" + (n == null ? "" : n > 0 ? " bad" : " good");
+}
+function section(txt, start) {
+  const i = txt.indexOf(start); if (i < 0) return "";
+  const rest = txt.slice(i + start.length); const j = rest.indexOf("\n--- ");
+  return (j < 0 ? rest : rest.slice(0, j)).trim();
+}
+function block(title, lines, emptyMsg, cls) {
+  const d = document.createElement("div"); d.className = "sec";
+  const h = document.createElement("h3"); h.textContent = title;
+  const c = document.createElement("em"); c.textContent = String(lines.length); h.append(c); d.append(h);
+  if (!lines.length) { const p = document.createElement("div"); p.className = "empty"; p.textContent = emptyMsg; d.append(p); return d; }
+  const ul = document.createElement("ul");
+  lines.slice(0, 60).forEach((l) => { const li = document.createElement("li"); li.textContent = l; if (cls) li.className = cls; ul.append(li); });
+  d.append(ul); return d;
+}
+function renderReport(txt) {
+  say($("raw"), txt);
+  const when = (txt.match(/=== Security scan (.+) ===/) || [])[1];
+  const vSec = section(txt, "--- Known vulnerabilities (brew vulns) ---");
+  const vulns = vSec.split("\n").filter((l) => /CVE-|GHSA-/i.test(l)).map((l) => l.trim());
+  const oSec = section(txt, "--- Outdated apps and tools (brew outdated --greedy) ---");
+  const outd = oSec.split("\n").map((l) => l.trim()).filter((l) => l && l !== "none");
+  const uSec = section(txt, "--- Pending macOS updates (softwareupdate -l) ---");
+  const upd = uSec.split("\n").filter((l) => /^\* Label:/.test(l)).map((l) => l.replace(/^\* Label:\s*/, ""));
+  setRead("r-v", vulns.length); setRead("r-o", outd.length); setRead("r-u", upd.length);
+  say($("scanmeta"), when ? `Last scan: ${when}. Weekly run: Mondays 10 AM.` : "Report found, but it has no date line.");
+  $("scanbody").replaceChildren(
+    block("Known vulnerabilities", vulns, "None found in Homebrew tools.", "v"),
+    block("Outdated apps and tools", outd, "Everything is up to date."),
+    block("Pending macOS updates", upd, "macOS is up to date."));
+}
+async function loadReport() {
+  try { renderReport(await desktop.fs.readFile(REPORT, "utf8")); }
+  catch (e) {
+    $("scanbody").replaceChildren();
+    say($("scanmeta"), e.message.startsWith("ENOENT") ? "No scan report yet. The first weekly scan runs Monday at 10 AM, or press Run scan now." : `Can't read the report: ${e.message}`);
+  }
+}
+$("reload").onclick = loadReport;
+$("runscan").onclick = async () => {
+  const b = $("runscan"); b.disabled = true; say(b, "Scanning… (a few minutes)");
+  try {
+    const r = await desktop.childProcess.exec("bash ~/repos/mac-setup/security-scan.sh", { timeout: 900000 });
+    if (r.code !== 0 && r.stderr) say($("scanmeta"), `Scan ended with an error: ${r.stderr.slice(0, 300)}`);
+  } catch (e) { say($("scanmeta"), `Couldn't run the scan: ${e.message}`); }
+  await loadReport(); b.disabled = false; say(b, "Run scan now");
+};
+
+/* ---------- Terminal ---------- */
+let term, fit, pty = null;
+function startShell() {
+  if (pty) pty.kill().catch(() => {});
+  term.reset(); fit.fit();
+  pty = desktop.pty.spawn(undefined, ["-l"], { cols: term.cols, rows: term.rows, cwd: "~/" });
+  const me = pty;
+  me.onData((d) => term.write(d));
+  me.onExit(() => { if (pty === me) { term.write("\r\n[shell ended: press New shell]\r\n"); pty = null; } });
+  me.onError((e) => term.write(`\r\n[can't start a shell: ${e.message}]\r\n`));
+  term.focus();
+}
+function setupTerminal() {
+  term = new Terminal({ fontFamily: '"JetBrains Mono", Menlo, monospace', fontSize: 13, cursorBlink: true,
+    theme: { background: "#06222e", foreground: "#dff1f7", cursor: "#ff2e7e", selectionBackground: "#1d4a5c" } });
+  fit = new FitAddon.FitAddon(); term.loadAddon(fit); term.open($("term")); fit.fit();
+  term.onData((d) => pty?.write(d));
+  const ro = new ResizeObserver(() => { fit.fit(); pty?.resize(term.cols, term.rows).catch(() => {}); });
+  ro.observe($("termwrap"));
+  document.querySelectorAll("[data-cmd]").forEach((b) => b.onclick = () => {
+    if (!pty) startShell(); pty.write(b.dataset.cmd); term.focus();
+  });
+  $("restart").onclick = startShell;
+}
+
+/* ---------- Mac access ---------- */
+function gate(text, btnLabel, onClick) {
+  $("gate").hidden = false; say($("gatetxt"), text);
+  const b = $("gatebtn"); b.hidden = !btnLabel; if (btnLabel) { say(b, btnLabel); b.onclick = onClick; }
+}
+async function goLive() {
+  full = true; $("gate").hidden = true;
+  ["reload", "runscan", "restart", "memreload"].forEach((id) => $(id).disabled = false);
+  try { const i = await desktop.os.info(); say($("host"), `${i.hostname} · macOS ${i.release} · ${i.cpus} cores · ${Math.round(i.totalmem / 2 ** 30)} GB`); } catch {}
+  setupTerminal(); startShell(); loadReport(); loadLocalMemory();
+}
+$("memreload").onclick = loadLocalMemory;
+function drawIcon() {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+  g.fillStyle = "#06222e"; g.beginPath(); g.roundRect(16, 16, 224, 224, 52); g.fill();
+  g.strokeStyle = "#dff1f7"; g.lineWidth = 20; g.lineCap = "round"; g.lineJoin = "round";
+  g.beginPath(); g.moveTo(70, 90); g.lineTo(115, 128); g.lineTo(70, 166); g.stroke();
+  g.beginPath(); g.moveTo(132, 170); g.lineTo(186, 170); g.stroke();
+  g.fillStyle = "#ff2e7e"; g.beginPath(); g.arc(186, 82, 18, 0, 7); g.fill();
+  return c.toDataURL("image/png");
+}
+
+loadProjectMemory();
+desktop = await claude.use("desktop");
+if (!desktop?.fs) {
+  const offer = async (state) => {
+    if (state === "opened" || state === "cancelled") return;
+    const open = state === "installed" && desktop.install.open;
+    if (open || state === "available")
+      gate("The terminal and scan report need PC View installed as an app on your Mac.", open ? "Open app" : "Install as app",
+        () => desktop.install[open ? "open" : "request"]().then(offer, console.error));
+    else gate("The terminal and scan report work only in the PC View desktop app. Install it from this artifact's menu in the Claude desktop app.");
+  };
+  offer(await desktop?.install.state());
+  say($("scanmeta"), "Open PC View as an app on your Mac to read the latest scan report.");
+} else {
+  desktop.app.dock.setIcon(drawIcon()).catch(console.error);
+  desktop.window.setOptions({ titleBarStyle: "hiddenInset", dragHeight: 36, width: 1200, height: 860, minWidth: 420, minHeight: 500 }).catch(console.error);
+  const st = await desktop.permissions.state("full-access");
+  if (st === "granted") goLive();
+  else if (st === "prompt") gate("PC View needs access to this Mac to open a shell and read the scan report. Nothing runs unless you type it or press a button.", "Allow access", async () => {
+    const r = await desktop.permissions.request(["full-access"]).catch(() => ({}));
+    if (r["full-access"] === "granted") goLive(); else gate("Access wasn't granted. You can change that in the app's Permissions.", "Permissions", () => desktop.permissions.manage());
+  });
+  else if (st === "denied") gate("Access to this Mac is turned off for PC View.", "Permissions", () => desktop.permissions.manage());
+  else gate("Access to this Mac isn't available right now. Try reopening the app.");
+}
+}
+</script>
+</body>
+</html>
