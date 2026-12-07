@@ -23,7 +23,20 @@ Mouse: **Logitech Lift** (vertical). Logi Options+ is installed by the Brewfile
 | Thumb button (lower)     | Desktop right        |
 | Top button (behind wheel)| Change pointer speed |
 
-These are built-in Options+ actions, so no keyboard shortcuts need to be recorded. This
+## Point and scroll
+
+![Logi Lift point and scroll settings](logi-lift-point-and-scroll.png)
+
+In Options+ → your mouse → **Point and Scroll**:
+
+| Setting                          | Value                          |
+|----------------------------------|--------------------------------|
+| Scroll wheel                     | Speed 50%, direction Standard  |
+| Horizontal scrolling (upper thumb button) | On                    |
+| Horizontal scrolling (lower thumb button) | On                    |
+| Pointer speed                    | 67%                            |
+
+The button actions above are built-in Options+ actions, so no keyboard shortcuts need to be recorded. This
 layout replaces the earlier keyboard-shortcut approach (Ctrl+Cmd+F / Ctrl+←/→), which
 needed workarounds.
 
