@@ -85,7 +85,7 @@ cask "vlc"                  # Plays any video file
 # Claude
 # -----------------------------------------------------------------------------
 cask "claude"               # Claude desktop app (if it was installed without brew, comment this out)
-# cask "claude-code"        # GUESS (off): Claude Code CLI, if not installed another way
+cask "claude-code"          # Claude Code CLI (`claude`); shares ~/.claude with the desktop app's Code tab
 
 # -----------------------------------------------------------------------------
 # Fonts
