@@ -18,7 +18,6 @@ goes here: edit, commit, push. Don't keep copies of these files anywhere else on
 | `launchd/com.gabriel.security-scan.plist` | Schedules the weekly scan (the day and time are in the file). Its only copy outside the repo is in `~/Library/LaunchAgents/` (launchd needs it there); re-copy and reload after changing it. |
 | `verify.sh` | Read-only status check of everything above. Run it first when asked "is everything set up?" |
 | `agent-deck/config.toml` | Agent Deck settings; `setup.sh` symlinks `~/.config/agent-deck/config.toml` here. |
-| `agent-deck/LEARNINGS.md` | The Agent Deck conductor's memory (public: no secrets or client details). The conductor itself comes from [agent-deck-kit](https://github.com/gcarvajal1222/agent-deck-kit) (Claude plugin, installed by `setup.sh`); its private workspace is `~/.config/agent-deck/workspace.toml`, which points `memory_file` here. Change the kit in its own repo, not here. |
 | `docs/` | Guides for specific hardware and setups. |
 | `pc-view/` | Source of the **PC View** artifact (scan results, terminal, Claude memory files), installable as an app from the Claude desktop app. See its README. |
 
