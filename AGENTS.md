@@ -43,3 +43,10 @@ screen, and per-app Options+ profiles that override All Applications. Don't edit
 4. **The repo is the source of truth:** change files here, commit and push. Don't create
    duplicates elsewhere, and point to this repo instead of copying from it.
 5. After changes, `bash verify.sh` shows whether everything is still in place.
+
+## GitHub repo settings
+
+The repo is public. `main` is protected by the ruleset "Protect main": no deletion, no force
+push, and changes need a pull request with one approval. Repo admins (Gabriel) can bypass and
+push directly. Secret scanning with push protection and Dependabot alerts are on, and GitHub
+Actions is turned off (there are no workflows). Only Gabriel is a collaborator.
