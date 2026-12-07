@@ -1,0 +1,45 @@
+# Workspace for the Agent Deck conductor: where work is planned and which repos it lands in.
+# The conductor reads this file on every turn. setup-conductor.sh reads it to create the groups.
+# This repo is public: put no secrets here. Use names you're fine sharing.
+
+[conductor]
+name = "orchestrator"          # the session is called conductor-<name>
+
+# The GitHub Projects board where planned work lands as issues.
+[board]
+url = "https://github.com/users/gcarvajal1222/projects/1"
+status_field = "Status"
+columns = ["Todo", "In Progress", "Done"]   # the Status options on the board, left to right
+new_issue_column = "Todo"                    # where a newly planned issue goes
+
+# TODO (Gabriel will describe these): how the board is structured.
+# Examples of what goes here: epics (as parent issues or a field), labels, custom fields.
+[board.structure]
+epics = []          # e.g. [{ title = "Auth rewrite", issue = "owner/repo#12" }]
+labels = []         # labels every planned issue should get, e.g. ["planned"]
+notes = ""          # anything else the conductor should know about the board
+
+# Code review: what deck-diff opens. "vscode" (VS Code diff editor) or "git" (git diff in the terminal).
+[review]
+diff_editor = "vscode"
+
+# Areas: one per team or kind of work. Each becomes an Agent Deck group (use "/" for subgroups,
+# e.g. "clients/acme"), and lists the repos its work lands in.
+# path = where the repo is cloned on this Mac (~ is fine). Work sessions run in a git worktree of it.
+[[areas]]
+name = "sandbox"
+group = "sandbox"
+description = "Agent Deck demo repos for trying the workflow"
+repos = [
+  { repo = "gcarvajal1222/agent-deck-demo-api", path = "~/repos/agent-deck-sandbox/demo-api" },
+  { repo = "gcarvajal1222/agent-deck-demo-web", path = "~/repos/agent-deck-sandbox/demo-web" },
+]
+
+# Copy this block for each team or area:
+# [[areas]]
+# name = "team-a"
+# group = "work/team-a"
+# description = "What this team's work is about"
+# repos = [
+#   { repo = "owner/repo", path = "~/repos/repo" },
+# ]

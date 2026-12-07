@@ -90,6 +90,13 @@ if [[ -f "$AGENT_DECK_SRC" && "$(readlink "$AGENT_DECK_CFG" 2>/dev/null)" != "$A
   ln -s "$AGENT_DECK_SRC" "$AGENT_DECK_CFG"
 fi
 
+# --- 3d. Agent Deck conductor -----------------------------------------------------
+# Groups, conductor, its policy and memory, and the deck-diff helper, from agent-deck/workspace.toml.
+if command -v agent-deck >/dev/null 2>&1; then
+  read -r -p $'\nSet up the Agent Deck conductor (agent-deck/setup-conductor.sh)? [y/N] ' ans
+  if [[ "${ans:-N}" =~ ^[Yy]$ ]]; then bash "$SCRIPT_DIR/agent-deck/setup-conductor.sh"; fi
+fi
+
 # --- 4. Optional macOS preferences -------------------------------------------
 read -r -p $'\nApply a few handy macOS settings (Finder shows file extensions,\nfaster key repeat, screenshots saved to ~/Screenshots)? [y/N] ' ans
 if [[ "${ans:-N}" =~ ^[Yy]$ ]]; then

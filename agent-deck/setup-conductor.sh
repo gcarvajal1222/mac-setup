@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# =============================================================================
+# setup-conductor.sh: set up the Agent Deck conductor from agent-deck/workspace.toml
+# -----------------------------------------------------------------------------
+# What it does (safe to re-run):
+#   1. Links deck-diff and deck-config into /opt/homebrew/bin so they're on PATH.
+#   2. Creates an Agent Deck group for every [[areas]] entry (subgroups for "a/b").
+#   3. Sets up the conductor named in [conductor] with conductor/POLICY.md as its rules,
+#      without the heartbeat timer or the standing-orders timer.
+#   4. Links the conductor's LEARNINGS.md (its memory) to conductor/LEARNINGS.md here.
+#
+# Note: `agent-deck conductor setup` also installs Agent Deck's own launch agent
+# (com.agentdeck.transition-notifier) that tells a conductor when its sessions change.
+# Usage:  bash agent-deck/setup-conductor.sh        then: agent-deck session start conductor-<name>
+# =============================================================================
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+say() { printf "\n\033[1;34m==> %s\033[0m\n" "$*"; }
+cfg() { "$HERE/bin/deck-config" "$1"; }
+
+command -v agent-deck >/dev/null || { echo "agent-deck isn't installed (brew bundle)." >&2; exit 1; }
+
+# --- 1. Helpers on PATH -------------------------------------------------------
+BIN="$(brew --prefix)/bin"
+for tool in deck-diff deck-config; do
+  if [[ "$(readlink "$BIN/$tool" 2>/dev/null)" != "$HERE/bin/$tool" ]]; then
+    say "Linking $tool into $BIN"
+    ln -sf "$HERE/bin/$tool" "$BIN/$tool"
+  fi
+done
+
+# --- 2. One group per area ----------------------------------------------------
+existing="$(agent-deck group list --json 2>/dev/null | jq -r '.. | objects | .path? // empty' || true)"
+while IFS= read -r group; do
+  [[ -z "$group" ]] && continue
+  parent=""
+  IFS='/' read -r -a parts <<<"$group"
+  for part in "${parts[@]}"; do
+    path="${parent:+$parent/}$part"
+    if ! grep -qxF "$path" <<<"$existing"; then
+      say "Creating group $path"
+      if [[ -n "$parent" ]]; then
+        agent-deck group create "$part" --parent "$parent" --max-concurrent 0
+      else
+        agent-deck group create "$part" --max-concurrent 0
+      fi
+      existing+=$'\n'"$path"
+    fi
+    parent="$path"
+  done
+done < <(cfg '.areas[]?.group')
+
+# --- 3. The conductor -----------------------------------------------------------
+NAME="$(cfg '.conductor.name')"
+say "Setting up conductor '$NAME'"
+# The setup asks whether to add Telegram/Slack/Discord channels: answer No.
+printf 'n\n' | agent-deck conductor setup "$NAME" \
+  --description "Plans work as GitHub issues, starts a session per issue, reports who needs you" \
+  --instructions-md "$HERE/conductor/CLAUDE.md" --policy-md "$HERE/conductor/POLICY.md" \
+  --no-heartbeat --no-orders
+
+# --- 4. Its memory --------------------------------------------------------------
+DIR="${XDG_DATA_HOME:-$HOME/.local/share}/agent-deck/conductor/$NAME"
+if [[ "$(readlink "$DIR/LEARNINGS.md" 2>/dev/null)" != "$HERE/conductor/LEARNINGS.md" ]]; then
+  if [[ -e "$DIR/LEARNINGS.md" && ! -L "$DIR/LEARNINGS.md" ]]; then
+    mv "$DIR/LEARNINGS.md" "$DIR/LEARNINGS.md.backup-$(date +%Y%m%d-%H%M%S)"
+  fi
+  ln -sf "$HERE/conductor/LEARNINGS.md" "$DIR/LEARNINGS.md"
+fi
+
+say "Done. Start it with:  agent-deck session start conductor-$NAME"
+echo "Then open it in agent-deck (select conductor-$NAME, press Enter)."

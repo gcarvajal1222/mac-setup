@@ -26,3 +26,7 @@ theme = "dark"
 # press Ctrl+B then [ , use the arrows or PageUp, and press q to leave.
 [tmux]
   mouse = false
+
+# Size of the preview pane in the session list (percent). Agent Deck writes this when you resize it.
+[ui]
+  preview_pct = 65
