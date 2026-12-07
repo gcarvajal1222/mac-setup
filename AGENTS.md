@@ -1,0 +1,45 @@
+# AGENTS.md
+
+Guidance for AI coding agents (Claude Code, Codex, Copilot and others) working in this repo.
+
+## What this repo is
+
+The **single source of truth** for setting up and maintaining Gabriel's Mac (macOS, Apple
+Silicon, Homebrew at `/opt/homebrew`). It's cloned at `~/repos/mac-setup`. Any setup change
+goes here: edit, commit, push. Don't keep copies of these files anywhere else on the Mac.
+
+| Path | What it does |
+|------|--------------|
+| `Brewfile` | Every app and CLI tool to install (`brew bundle`). Add or remove software here. |
+| `setup.sh` | One-command setup: Command Line Tools, Homebrew, the Brewfile, optional macOS tweaks, git identity. Safe to re-run. |
+| `README.md` | Step-by-step for a person, including Docker-on-Podman and the security section. |
+| `enable-protections.sh` | Turns on automatic macOS/App Store updates and the firewall. Run with `sudo`. |
+| `security-scan.sh` | Weekly scan: `brew vulns` (known CVEs in CLI tools), `brew outdated --greedy`, `softwareupdate -l`. Notifies only on findings; report at `~/Library/Logs/security-scan-latest.txt`. |
+| `launchd/com.gabriel.security-scan.plist` | Runs the scan Mondays at 10:00. Its only copy outside the repo is in `~/Library/LaunchAgents/` (launchd needs it there); re-copy and reload after changing it. |
+| `verify.sh` | Read-only status check of everything above. Run it first when asked "is everything set up?" |
+| `docs/` | Guides for specific hardware and setups. |
+
+Key choices already made:
+- Docker: the `docker` CLI and `docker compose` only (no Docker Desktop), running on Podman
+  through the docker context `podman`.
+- Security scans are weekly, not daily.
+
+## If the user has a Logitech mouse
+
+Read [`docs/logi-mouse-window-switching.md`](docs/logi-mouse-window-switching.md) before
+touching Logi Options+. It has the working button layout and Point and Scroll settings (with
+screenshots) for the Logitech Lift, plus pitfalls to avoid: no macOS App Shortcuts for full
+screen, and per-app Options+ profiles that override All Applications. Don't edit the Options+
+`settings.db` without asking.
+
+## Rules
+
+1. **Ask before changing the Mac:** system settings, `defaults write`, launchd jobs, installing
+   or uninstalling apps beyond what the user asked for.
+2. **Run commands where the user can see them** (a visible terminal tab), not hidden. Gabriel
+   likes to double-check what's run.
+3. **Passwords and `sudo` are the user's:** give the exact command and let them type the
+   password in their own Terminal.
+4. **The repo is the source of truth:** change files here, commit and push. Don't create
+   duplicates elsewhere, and point to this repo instead of copying from it.
+5. After changes, `bash verify.sh` shows whether everything is still in place.
